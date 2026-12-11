@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#075b45"><title>C4KAITAFI | Membership Registration</title>
+<style>
+:root{--green:#075b45;--dark:#10243a;--bg:#f3f7f5;--line:#d9e4df}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--dark);font:16px/1.5 Arial,sans-serif}.top{background:var(--green);color:white;padding:28px 16px;text-align:center}.top h1{margin:0;font-size:clamp(25px,5vw,36px)}.top p{margin:6px 0 0}.wrap{max-width:850px;margin:28px auto;padding:0 14px}.card{background:white;border-radius:14px;padding:24px;box-shadow:0 5px 22px #10243a12;margin-bottom:18px}.card h2{margin:0 0 18px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.field label{display:block;font-weight:600;margin-bottom:6px}.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:white}.full{grid-column:1/-1}button{background:var(--green);color:white;border:0;border-radius:8px;padding:13px 20px;font-weight:700;font-size:16px;cursor:pointer}button:disabled{opacity:.6;cursor:wait}#status{margin-top:14px;padding:12px;border-radius:8px;display:none}#status.ok{display:block;background:#e7f7ed;color:#14532d}#status.err{display:block;background:#fff0f0;color:#9b1c1c}.small{font-size:13px;color:#52635c}@media(max-width:600px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:18px}}
+</style></head>
+<body><header class="top"><h1>C4KAITAFI</h1><p>Membership Registration Portal</p></header>
+<main class="wrap"><section class="card"><h2>Member Registration</h2>
+<form id="registration"><div class="grid">
+<div class="field"><label for="full_name">Full name *</label><input id="full_name" name="full_name" required autocomplete="name"></div>
+<div class="field"><label for="phone_number">Phone number *</label><input id="phone_number" name="phone_number" required type="tel" autocomplete="tel"></div>
+<div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email"></div>
+<div class="field"><label for="gender">Gender *</label><select id="gender" name="gender" required><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+<div class="field"><label for="state">State *</label><input id="state" name="state" value="Yobe" required></div>
+<div class="field"><label for="lga">Local Government Area *</label><input id="lga" name="lga" required></div>
+<div class="field"><label for="ward">Ward</label><input id="ward" name="ward"></div>
+<div class="field"><label for="community">Community</label><input id="community" name="community"></div>
+<div class="field"><label for="polling_unit">Polling unit</label><input id="polling_unit" name="polling_unit"></div>
+<div class="field"><label for="occupation">Occupation</label><input id="occupation" name="occupation"></div>
+<div class="field full"><button id="submitBtn" type="submit">Submit Registration</button><div id="status" role="status" aria-live="polite"></div></div>
+</div></form></section>
+<section class="card"><h2>Administrator Login</h2><p class="small">Authorised administrators only. Secure administrator authentication and dashboard will be enabled in the next setup stage.</p><button type="button" disabled>Admin Login — Coming Soon</button></section>
+<p class="small" style="text-align:center">C4KAITAFI Membership Portal</p></main>
+<script>
+const SUPABASE_URL='https://hmfrgzmfdexelovlopyp.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_mlfogNorYZueXp0ENNcRiA_qRKN8K96';
+const form=document.getElementById('registration'),btn=document.getElementById('submitBtn'),statusBox=document.getElementById('status');
+form.addEventListener('submit',async e=>{e.preventDefault();statusBox.className='';statusBox.style.display='none';btn.disabled=true;btn.textContent='Submitting…';
+const data=Object.fromEntries(new FormData(form).entries());
+try{const res=await fetch(`${SUPABASE_URL}/rest/v1/c4kaitafi_members`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`,'Prefer':'return=representation'},body:JSON.stringify(data)});const body=await res.json().catch(()=>null);if(!res.ok)throw new Error(body?.message||body?.details||body?.hint||`Registration failed (HTTP ${res.status}).`);const member=Array.isArray(body)?body[0]:body;statusBox.className='ok';statusBox.textContent=`Registration successful! Your registration number is ${member?.registration_number||'being processed'}. Please keep it safe.`;form.reset();document.getElementById('state').value='Yobe';}catch(err){statusBox.className='err';statusBox.textContent=`Unable to submit: ${err.message} Please try again.`;}finally{statusBox.style.display='block';btn.disabled=false;btn.textContent='Submit Registration';}});
+</script></body></html>
