@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#075b45">
+<meta name="theme-color" content="#087443">
 <title>C4KAITAFI | Membership Registration</title>
 
 <style>
-:root{--green:#075b45;--dark:#10243a;--bg:#f3f7f5;--line:#d9e4df}
+:root{--green:#087443;--green-dark:#075b36;--orange:#f28c18;--dark:#183329;--bg:#fffaf2;--line:#e8e0d4;--soft:#f4f8f3}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--dark);font:16px/1.5 Arial,sans-serif}
-.top{background:var(--green);color:white;padding:28px 16px;text-align:center}
+.top{background:linear-gradient(110deg,var(--green-dark) 0%,var(--green) 58%,#0b8b50 100%);color:white;padding:30px 16px 26px;text-align:center;border-bottom:7px solid transparent;border-image:linear-gradient(90deg,#078044 0 33.33%,#fff 33.33% 66.66%,var(--orange) 66.66% 100%) 1}
 .top h1{margin:0;font-size:clamp(25px,5vw,36px)}
 .top p{margin:6px 0 0}
 .wrap{max-width:950px;margin:28px auto;padding:0 14px}
-.card{background:white;border-radius:14px;padding:24px;box-shadow:0 5px 22px #10243a12;margin-bottom:18px}
+.card{background:white;border-radius:14px;padding:24px;box-shadow:0 5px 22px #18332912;margin-bottom:18px;border:1px solid #eee8dc}
 .card h2{margin:0 0 18px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
 .field label{display:block;font-weight:600;margin-bottom:6px}
 .field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:white}
 .full{grid-column:1/-1}
-button{background:var(--green);color:white;border:0;border-radius:8px;padding:13px 20px;font-weight:700;font-size:16px;cursor:pointer}
+button{background:var(--green);color:white;border:0;border-bottom:3px solid var(--orange);border-radius:8px;padding:13px 20px;font-weight:700;font-size:16px;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
-.admin-link{display:inline-block;background:var(--green);color:#fff;text-decoration:none;border-radius:8px;padding:13px 20px;font-weight:700;font-size:16px}
+.admin-link{display:inline-block;background:var(--green);color:#fff;text-decoration:none;border-bottom:3px solid var(--orange);border-radius:8px;padding:13px 20px;font-weight:700;font-size:16px}
 .admin-link:hover{filter:brightness(.92)}
 #status,#adminStatus{margin-top:14px;padding:12px;border-radius:8px;display:none}
 #status.ok,#adminStatus.ok{display:block;background:#e7f7ed;color:#14532d}
@@ -34,14 +34,14 @@ button:disabled{opacity:.6;cursor:wait}
 .profile-intro{max-width:680px;margin:0 auto 20px;color:#52635c}
 .party-row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:16px 0 22px}
 .party-row img{width:112px;height:90px;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#fff;padding:4px}
-.party-name{font-weight:700;color:var(--green)}
+.party-name{font-weight:700;color:var(--green-dark)}
 .photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .photo-card{margin:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff}
 .photo-card img{display:block;width:100%;height:310px;object-fit:cover;object-position:center top}
 .photo-card figcaption{padding:14px;text-align:center}
-.photo-card strong{display:block;color:var(--green);margin-bottom:5px}
+.photo-card strong{display:block;color:var(--green-dark);margin-bottom:5px}
 .photo-card span{font-size:13px;color:#52635c}
-.info-note{max-width:760px;margin:20px auto 0;padding:14px;background:#f3f7f5;border-radius:10px;color:#40534b}
+.info-note{max-width:760px;margin:20px auto 0;padding:14px;background:var(--soft);border-left:4px solid var(--orange);border-radius:10px;color:#40534b}
 @media(max-width:700px){.photo-grid{grid-template-columns:1fr}.photo-card img{height:auto;max-height:460px;object-fit:contain;background:#f7f7f7}}
 @media(max-width:600px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:18px}}
 </style>
