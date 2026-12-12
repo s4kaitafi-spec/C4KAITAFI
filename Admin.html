@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#075b45">
 <title>C4KAITAFI | Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{--green:#075b45;--dark:#063c31;--light:#f3f8f5;--red:#b42318}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:#172b24}
@@ -14,22 +15,21 @@ header h1{margin:0;font-size:22px}header p{margin:7px 0 0;font-size:13px}
 main{max-width:1200px;margin:20px auto;padding:0 12px}
 .card{background:#fff;border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 2px 12px #102c2010}
 h2{margin:0 0 14px;color:var(--dark);font-size:19px}
-input,button{font:inherit}input{width:100%;padding:12px;border:1px solid #cbd5d0;border-radius:8px;margin:6px 0 12px}
+input,button,select{font:inherit}input,select{width:100%;padding:12px;border:1px solid #cbd5d0;border-radius:8px;margin:6px 0 12px;background:#fff}
 button{border:0;border-radius:8px;padding:10px 14px;background:var(--green);color:#fff;font-weight:700;cursor:pointer}
 button.secondary{background:#52645c}button.danger{background:var(--red)}button:disabled{opacity:.55}
 #loginBox{max-width:420px;margin:35px auto}
-#status{padding:10px;border-radius:8px;margin:10px 0;display:none;white-space:pre-wrap}
-#status.ok{display:block;background:#e6f5eb;color:#14532d}#status.bad{display:block;background:#fff0ef;color:#9b1c1c}
+#loginStatus,#dashStatus{padding:10px;border-radius:8px;margin:10px 0;display:none;white-space:pre-wrap}
+#loginStatus.ok,#dashStatus.ok{display:block;background:#e6f5eb;color:#14532d}#loginStatus.bad,#dashStatus.bad{display:block;background:#fff0ef;color:#9b1c1c}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .stat{background:#eef6f1;padding:14px;border-radius:10px}.stat b{display:block;font-size:25px;color:var(--green)}.stat span{font-size:12px;color:#52645c}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar input{flex:1;min-width:180px;margin:0}
-.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:980px;font-size:13px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar input,.toolbar select{flex:1;min-width:170px;margin:0}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:1050px;font-size:13px}
 th,td{padding:9px;border-bottom:1px solid #e4ebe6;text-align:left;vertical-align:middle}
 th{background:#edf5f0;color:#164b3b;position:sticky;top:0}
 .passport{width:54px;height:58px;object-fit:cover;border-radius:5px;background:#eee}
-.actions{display:flex;gap:5px}.actions button{padding:7px 9px;font-size:12px}
-small.muted{color:#68776f}
-#dashboard{display:none}
+.actions{display:flex;gap:5px;flex-wrap:wrap}.actions button{padding:7px 9px;font-size:12px}
+small.muted{color:#68776f}#dashboard{display:none}
 dialog{border:0;border-radius:12px;width:min(560px,94vw);padding:20px;box-shadow:0 10px 50px #0004}
 dialog::backdrop{background:#0007}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .formgrid label{font-size:12px;font-weight:bold}.formgrid input{margin:4px 0 8px}
@@ -46,8 +46,7 @@ dialog::backdrop{background:#0007}.formgrid{display:grid;grid-template-columns:1
 <label>Email address</label><input id="email" type="email" autocomplete="username" required value="s4kaitafi@gmail.com">
 <label>Password</label><input id="password" type="password" autocomplete="current-password" required>
 <button id="loginBtn" type="submit">Sign In</button>
-</form>
-<div id="loginStatus" role="status"></div>
+</form><div id="loginStatus" role="status"></div>
 </section>
 
 <section id="dashboard">
@@ -56,7 +55,7 @@ dialog::backdrop{background:#0007}.formgrid{display:grid;grid-template-columns:1
 <div style="flex:1"><h2 style="margin:0">Members Overview</h2><small class="muted" id="signedInAs"></small></div>
 <button class="secondary no-print" id="refreshBtn">Refresh</button>
 <button class="secondary no-print" id="csvBtn">Export CSV</button>
-<button class="secondary no-print" id="printBtn">Print</button>
+<button class="secondary no-print" id="printBtn">Print All</button>
 <button class="danger no-print" id="logoutBtn">Sign Out</button>
 </div>
 <div id="dashStatus" role="status"></div>
@@ -67,6 +66,20 @@ dialog::backdrop{background:#0007}.formgrid{display:grid;grid-template-columns:1
 <div class="stat"><b id="lgaCount">0</b><span>LGAs represented</span></div>
 </div>
 </div>
+
+<div class="card no-print">
+<h2>Print Ward Membership Register</h2>
+<p class="muted">Choose an LGA and ward to print only the members registered in that ward.</p>
+<div class="toolbar">
+<select id="wardLga" aria-label="Select local government area">
+<option value="">Select LGA</option><option value="Bade">Bade</option><option value="Jakusko">Jakusko</option>
+</select>
+<select id="wardName" aria-label="Select ward" disabled><option value="">Select ward</option></select>
+<button id="printWardBtn" disabled>Print Selected Ward</button>
+</div>
+<small class="muted" id="wardCount">Select an LGA and ward.</small>
+</div>
+
 <div class="card">
 <div class="toolbar" style="margin-bottom:12px">
 <h2 style="margin:0;flex:1">Registered Members</h2>
@@ -74,9 +87,7 @@ dialog::backdrop{background:#0007}.formgrid{display:grid;grid-template-columns:1
 </div>
 <div class="tablewrap">
 <table>
-<thead><tr>
-<th>Passport</th><th>Registration No.</th><th>Full Name</th><th>Gender</th><th>Phone</th><th>Email</th><th>State</th><th>LGA</th><th>Ward</th><th>Community</th><th>Polling Unit</th><th>Occupation</th><th>Date Registered</th><th class="no-print">Actions</th>
-</tr></thead>
+<thead><tr><th>Passport</th><th>Registration No.</th><th>Full Name</th><th>Gender</th><th>Phone</th><th>Email</th><th>State</th><th>LGA</th><th>Ward</th><th>Community</th><th>Polling Unit</th><th>Occupation</th><th>Date Registered</th><th class="no-print">Actions</th></tr></thead>
 <tbody id="membersBody"><tr><td colspan="14">Sign in to load members.</td></tr></tbody>
 </table>
 </div>
@@ -106,138 +117,159 @@ dialog::backdrop{background:#0007}.formgrid{display:grid;grid-template-columns:1
 
 <script>
 (() => {
-  const SUPABASE_URL = 'https://hmfrgzmfdexelovlopyp.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_mlfogNorYZueXp0ENNcRiA_qRKN8K96';
-  const TABLE = 'c4kaitafi_members';
-  const BUCKET = 'c4kaitafi-passports';
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  let members = [];
-
-  const $ = id => document.getElementById(id);
-  function message(id, text, good=false) {
-    const el=$(id); el.textContent=text; el.className=good?'ok':'bad';
+  const SUPABASE_URL='https://hmfrgzmfdexelovlopyp.supabase.co';
+  const SUPABASE_KEY='sb_publishable_mlfogNorYZueXp0ENNcRiA_qRKN8K96';
+  const TABLE='c4kaitafi_members', BUCKET='c4kaitafi-passports';
+  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  let members=[];
+  const $=id=>document.getElementById(id);
+  function message(id,text,good=false){const el=$(id);el.textContent=text;el.className=good?'ok':'bad';el.style.display='block';}
+  function clearMessage(id){const el=$(id);el.textContent='';el.className='';el.style.display='none';}
+  function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"';}
+  function memberCode(m){
+    if(m.registration_number && String(m.registration_number).trim()) return String(m.registration_number).trim();
+    const raw=String(m.id??'').replace(/[^a-z0-9]/gi,'').toUpperCase();
+    return 'C4K-'+(raw.slice(0,8)||'UNKNOWN').padEnd(8,'0');
   }
-  function clearMessage(id){const el=$(id);el.textContent='';el.className='';}
-  function esc(v){return String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  function csvCell(v){return '"'+String(v ?? '').replace(/"/g,'""')+'"';}
 
-  $('loginForm').addEventListener('submit', async e => {
-    e.preventDefault(); clearMessage('loginStatus');
-    $('loginBtn').disabled=true; $('loginBtn').textContent='Signing in...';
-    try {
+  $('loginForm').addEventListener('submit',async e=>{
+    e.preventDefault();clearMessage('loginStatus');$('loginBtn').disabled=true;$('loginBtn').textContent='Signing in...';
+    try{
       const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-      if(error) throw error;
-      if(data.user?.app_metadata?.c4kaitafi_admin !== true){
-        await db.auth.signOut();
-        throw new Error('This account is not authorised as a C4KAITAFI administrator. Please contact the portal administrator.');
-      }
-      $('loginBox').style.display='none'; $('dashboard').style.display='block';
-      $('signedInAs').textContent='Signed in: '+(data.user.email || 'Administrator');
-      await loadMembers();
-    } catch(err){message('loginStatus',err.message || 'Sign in failed.');}
+      if(error)throw error;
+      if(data.user?.app_metadata?.c4kaitafi_admin!==true){await db.auth.signOut();throw new Error('This account is not authorised as a C4KAITAFI administrator. Please contact the portal administrator.');}
+      showDashboard(data.user);await loadMembers();
+    }catch(err){message('loginStatus',err.message||'Sign in failed.');}
     finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Sign In';}
   });
+  function showDashboard(user){$('loginBox').style.display='none';$('dashboard').style.display='block';$('signedInAs').textContent='Signed in: '+(user.email||'Administrator');}
 
   async function loadMembers(){
-    clearMessage('dashStatus');
-    $('membersBody').innerHTML='<tr><td colspan="14">Loading members...</td></tr>';
+    clearMessage('dashStatus');$('membersBody').innerHTML='<tr><td colspan="14">Loading members...</td></tr>';
     const {data,error}=await db.from(TABLE).select('*').order('created_at',{ascending:false});
     if(error){message('dashStatus','Unable to load members: '+error.message);$('membersBody').innerHTML='<tr><td colspan="14">Could not load member records.</td></tr>';return;}
-    members=data || [];
-    updateStats(); await renderMembers();
+    members=data||[];updateStats();await renderMembers();updateWardCount();
   }
-
   function updateStats(){
     $('totalCount').textContent=members.length;
     $('maleCount').textContent=members.filter(m=>String(m.gender||'').toLowerCase()==='male').length;
     $('femaleCount').textContent=members.filter(m=>String(m.gender||'').toLowerCase()==='female').length;
     $('lgaCount').textContent=new Set(members.map(m=>(m.lga||'').trim().toLowerCase()).filter(Boolean)).size;
   }
-
   async function renderMembers(){
     const term=$('search').value.trim().toLowerCase();
-    const rows=members.filter(m=>[
-      m.registration_number,m.full_name,m.phone_number,m.email,m.gender,m.state,m.lga,m.ward,m.community,m.polling_unit,m.occupation
-    ].some(v=>String(v||'').toLowerCase().includes(term)));
+    const rows=members.filter(m=>[memberCode(m),m.registration_number,m.full_name,m.phone_number,m.email,m.gender,m.state,m.lga,m.ward,m.community,m.polling_unit,m.occupation].some(v=>String(v||'').toLowerCase().includes(term)));
     if(!rows.length){$('membersBody').innerHTML='<tr><td colspan="14">No matching members found.</td></tr>';return;}
     $('membersBody').innerHTML='';
     for(const m of rows){
-      let photo='<span class="muted">No photo</span>';
+      let photo='<span class="muted">No photo</span>', photoUrl='';
       if(m.passport_path){
         const {data,error}=await db.storage.from(BUCKET).createSignedUrl(m.passport_path,300);
-        if(!error && data?.signedUrl) photo=`<a href="${esc(data.signedUrl)}" target="_blank" rel="noopener"><img class="passport" src="${esc(data.signedUrl)}" alt="Passport photo"></a>`;
+        if(!error&&data?.signedUrl){photoUrl=data.signedUrl;photo=`<a href="${esc(photoUrl)}" target="_blank" rel="noopener"><img class="passport" src="${esc(photoUrl)}" alt="Passport photo"></a>`;}
         else photo='<span class="muted">Unavailable</span>';
       }
       const tr=document.createElement('tr');
-      tr.innerHTML=`
-        <td>${photo}</td><td>${esc(m.registration_number)}</td><td>${esc(m.full_name)}</td>
-        <td>${esc(m.gender)}</td><td>${esc(m.phone_number)}</td><td>${esc(m.email)}</td>
-        <td>${esc(m.state)}</td><td>${esc(m.lga)}</td><td>${esc(m.ward)}</td>
-        <td>${esc(m.community)}</td><td>${esc(m.polling_unit)}</td><td>${esc(m.occupation)}</td>
-        <td>${esc(m.created_at ? new Date(m.created_at).toLocaleString() : '')}</td>
-        <td class="no-print"><div class="actions"><button type="button" data-edit="${esc(m.id)}">Edit</button><button type="button" class="danger" data-delete="${esc(m.id)}">Delete</button></div></td>`;
+      tr.innerHTML=`<td>${photo}</td><td>${esc(memberCode(m))}</td><td>${esc(m.full_name)}</td><td>${esc(m.gender)}</td><td>${esc(m.phone_number)}</td><td>${esc(m.email)}</td><td>${esc(m.state)}</td><td>${esc(m.lga)}</td><td>${esc(m.ward)}</td><td>${esc(m.community)}</td><td>${esc(m.polling_unit)}</td><td>${esc(m.occupation)}</td><td>${esc(m.created_at?new Date(m.created_at).toLocaleString():'')}</td><td class="no-print"><div class="actions"><button type="button" data-card="${esc(m.id)}">ID Card</button><button type="button" data-edit="${esc(m.id)}">Edit</button><button type="button" class="danger" data-delete="${esc(m.id)}">Delete</button></div></td>`;
       $('membersBody').appendChild(tr);
     }
   }
 
   $('membersBody').addEventListener('click',async e=>{
+    const card=e.target.closest('[data-card]')?.dataset.card;
     const edit=e.target.closest('[data-edit]')?.dataset.edit;
     const del=e.target.closest('[data-delete]')?.dataset.delete;
-    if(edit) openEditor(edit);
-    if(del) await deleteMember(del);
+    if(card)await printMemberCard(card);
+    if(edit)openEditor(edit);
+    if(del)await deleteMember(del);
   });
 
+  async function printMemberCard(id){
+    const m=members.find(x=>String(x.id)===String(id));if(!m)return;
+    let photo='';
+    if(m.passport_path){
+      const {data}=await db.storage.from(BUCKET).createSignedUrl(m.passport_path,300);
+      if(data?.signedUrl)photo=data.signedUrl;
+    }
+    const code=memberCode(m);
+    const w=window.open('','_blank','width=700,height=520');
+    if(!w){alert('Please allow pop-ups for this site to print the ID card.');return;}
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>C4KAITAFI ID Card</title><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+    <style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;padding:24px}.card{width:85.6mm;height:54mm;border:1.5px solid #075b45;border-radius:8px;overflow:hidden;position:relative;color:#15372c}.head{background:#075b45;color:#fff;text-align:center;padding:6px;font-weight:bold;font-size:13px}.sub{text-align:center;font-size:9px;margin:3px}.body{display:flex;gap:9px;padding:7px}.photo{width:25mm;height:30mm;object-fit:cover;border:1px solid #ccc}.details{font-size:9px;line-height:1.6;flex:1}.name{font-weight:bold;font-size:12px;margin-bottom:3px}.code{font-weight:bold;color:#075b45;font-size:11px}#qr{width:19mm;height:19mm;margin-left:auto}#qr img{width:19mm;height:19mm}.foot{position:absolute;bottom:3px;left:7px;font-size:7px;color:#52645c}@page{size:85.6mm 54mm;margin:0}@media print{body{padding:0}.card{margin:0;break-inside:avoid}}</style></head><body>
+    <div class="card"><div class="head">C4KAITAFI MEMBERSHIP CARD</div><div class="sub">Bade / Jakusko Federal Constituency</div><div class="body">${photo?`<img class="photo" src="${esc(photo)}">`:'<div class="photo"></div>'}<div class="details"><div class="name">${esc(m.full_name)}</div><div class="code">${esc(code)}</div><div>LGA: ${esc(m.lga)}</div><div>Ward: ${esc(m.ward||'Not provided')}</div><div>Phone: ${esc(m.phone_number)}</div></div><div id="qr"></div></div><div class="foot">Membership identification • Keep this card safe</div></div>
+    <script>new QRCode(document.getElementById('qr'),{text:${JSON.stringify(code)},width:90,height:90});setTimeout(()=>window.print(),700);<\/script></body></html>`);
+    w.document.close();
+  }
+
   function openEditor(id){
-    const m=members.find(x=>x.id===id); if(!m)return;
+    const m=members.find(x=>String(x.id)===String(id));if(!m)return;
     $('editId').value=id;
     ['full_name','phone_number','email','gender','state','lga','ward','community','polling_unit','occupation'].forEach(k=>$('e_'+k).value=m[k]??'');
     $('editDialog').showModal();
   }
-
   $('editForm').addEventListener('submit',async e=>{
-    e.preventDefault();
-    const id=$('editId').value;
-    const update={};
+    e.preventDefault();const id=$('editId').value,update={};
     ['full_name','phone_number','email','gender','state','lga','ward','community','polling_unit','occupation'].forEach(k=>update[k]=$('e_'+k).value.trim()||null);
     if(!update.full_name||!update.phone_number||!update.gender||!update.state||!update.lga){alert('Please complete full name, phone, gender, state and LGA.');return;}
     const {error}=await db.from(TABLE).update(update).eq('id',id);
     if(error){alert('Could not save changes: '+error.message);return;}
-    $('editDialog').close(); await loadMembers(); message('dashStatus','Member details updated successfully.',true);
+    $('editDialog').close();await loadMembers();message('dashStatus','Member details updated successfully.',true);
   });
-
   $('cancelEdit').addEventListener('click',()=>$('editDialog').close());
-
   async function deleteMember(id){
-    const m=members.find(x=>x.id===id); if(!m)return;
-    if(!confirm('Delete the registration for '+m.full_name+' ('+m.registration_number+')? This cannot be undone.'))return;
+    const m=members.find(x=>String(x.id)===String(id));if(!m)return;
+    if(!confirm('Delete the registration for '+m.full_name+' ('+memberCode(m)+')? This cannot be undone.'))return;
     const {error}=await db.from(TABLE).delete().eq('id',id);
     if(error){message('dashStatus','Could not delete member: '+error.message);return;}
-    await loadMembers(); message('dashStatus','Member record deleted.',true);
+    await loadMembers();message('dashStatus','Member record deleted.',true);
   }
+
+  function wardRows(){
+    const lga=$('wardLga').value,ward=$('wardName').value;
+    return members.filter(m=>String(m.lga||'').trim().toLowerCase()===lga.toLowerCase()&&String(m.ward||'').trim()===ward);
+  }
+  function updateWardOptions(){
+    const lga=$('wardLga').value,select=$('wardName');
+    select.innerHTML='<option value="">Select ward</option>';
+    const wards=[...new Set(members.filter(m=>String(m.lga||'').trim().toLowerCase()===lga.toLowerCase()).map(m=>String(m.ward||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+    wards.forEach(ward=>{const opt=document.createElement('option');opt.value=ward;opt.textContent=ward;select.appendChild(opt);});
+    select.disabled=!lga||wards.length===0;$('printWardBtn').disabled=true;
+    updateWardCount();
+  }
+  function updateWardCount(){
+    if(!$('wardLga').value){$('wardCount').textContent='Select an LGA and ward.';return;}
+    if(!$('wardName').value){$('wardCount').textContent='Choose a ward from the selected LGA.';return;}
+    const rows=wardRows();$('wardCount').textContent=rows.length+' member(s) found in '+$('wardName').value+', '+$('wardLga').value+'.';
+    $('printWardBtn').disabled=rows.length===0;
+  }
+  $('wardLga').addEventListener('change',updateWardOptions);
+  $('wardName').addEventListener('change',updateWardCount);
+  $('printWardBtn').addEventListener('click',()=>{
+    const rows=wardRows();if(!rows.length)return;
+    const lga=$('wardLga').value,ward=$('wardName').value;
+    const body=rows.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(memberCode(m))}</td><td>${esc(m.full_name)}</td><td>${esc(m.phone_number)}</td><td>${esc(m.gender)}</td><td>${esc(m.community)}</td><td>${esc(m.polling_unit)}</td></tr>`).join('');
+    const w=window.open('','_blank','width=900,height=700');
+    if(!w){alert('Please allow pop-ups for this site to print the ward register.');return;}
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>C4KAITAFI Ward Register</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#172b24}h2,p{text-align:center}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #999;padding:7px;text-align:left}th{background:#eaf2ed}@page{size:landscape;margin:12mm}</style></head><body><h2>C4KAITAFI MEMBERSHIP REGISTER</h2><p>Local Government: ${esc(lga)} | Ward: ${esc(ward)} | Total Members: ${rows.length}</p><table><thead><tr><th>S/N</th><th>Membership ID</th><th>Full Name</th><th>Phone</th><th>Gender</th><th>Community</th><th>Polling Unit</th></tr></thead><tbody>${body}</tbody></table><p>Printed: ${new Date().toLocaleString()}</p><script>window.onload=()=>window.print();<\/script></body></html>`);
+    w.document.close();
+  });
 
   $('search').addEventListener('input',renderMembers);
   $('refreshBtn').addEventListener('click',loadMembers);
   $('printBtn').addEventListener('click',()=>window.print());
   $('csvBtn').addEventListener('click',()=>{
-    const cols=['registration_number','full_name','phone_number','email','gender','state','lga','ward','community','polling_unit','occupation','created_at'];
-    const lines=[cols.join(','),...members.map(m=>cols.map(k=>csvCell(m[k])).join(','))];
+    const cols=['membership_id','registration_number','full_name','phone_number','email','gender','state','lga','ward','community','polling_unit','occupation','created_at'];
+    const lines=[cols.join(','),...members.map(m=>cols.map(k=>csvCell(k==='membership_id'?memberCode(m):m[k])).join(','))];
     const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
-    const url=URL.createObjectURL(blob);const a=document.createElement('a');
-    a.href=url;a.download='C4KAITAFI_members.csv';a.click();URL.revokeObjectURL(url);
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='C4KAITAFI_members.csv';a.click();URL.revokeObjectURL(url);
   });
   $('logoutBtn').addEventListener('click',async()=>{
     await db.auth.signOut();members=[];$('dashboard').style.display='none';$('loginBox').style.display='block';$('password').value='';clearMessage('loginStatus');
   });
-
   db.auth.getSession().then(async({data})=>{
     const user=data.session?.user;
-    if(user?.app_metadata?.c4kaitafi_admin===true){
-      $('loginBox').style.display='none';$('dashboard').style.display='block';
-      $('signedInAs').textContent='Signed in: '+(user.email||'Administrator');
-      await loadMembers();
-    } else if(user){
-      await db.auth.signOut();
-    }
+    if(user?.app_metadata?.c4kaitafi_admin===true){showDashboard(user);await loadMembers();}
+    else if(user)await db.auth.signOut();
   });
 })();
 </script>
