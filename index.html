@@ -1,18 +1,19 @@
 <!doctype html>
-
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#075b45">
-<title>C4KAITAFI | Membership Registration</title><style>
+<title>C4KAITAFI | Membership Registration</title>
+
+<style>
 :root{--green:#075b45;--dark:#10243a;--bg:#f3f7f5;--line:#d9e4df}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--dark);font:16px/1.5 Arial,sans-serif}
 .top{background:var(--green);color:white;padding:28px 16px;text-align:center}
 .top h1{margin:0;font-size:clamp(25px,5vw,36px)}
 .top p{margin:6px 0 0}
-.wrap{max-width:850px;margin:28px auto;padding:0 14px}
+.wrap{max-width:950px;margin:28px auto;padding:0 14px}
 .card{background:white;border-radius:14px;padding:24px;box-shadow:0 5px 22px #10243a12;margin-bottom:18px}
 .card h2{margin:0 0 18px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
@@ -27,27 +28,84 @@ button:disabled{opacity:.6;cursor:wait}
 #status.ok,#adminStatus.ok{display:block;background:#e7f7ed;color:#14532d}
 #status.err,#adminStatus.err{display:block;background:#fff0f0;color:#9b1c1c}
 .small{font-size:13px;color:#52635c}
-@media(max-width:600px){
-.grid{grid-template-columns:1fr}
-.full{grid-column:auto}
-.card{padding:18px}
-}
-</style></head><body><header class="top">
+/* Candidate and party information section */
+.profile{text-align:center}
+.profile h2{margin-bottom:6px}
+.profile-intro{max-width:680px;margin:0 auto 20px;color:#52635c}
+.party-row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:16px 0 22px}
+.party-row img{width:112px;height:90px;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#fff;padding:4px}
+.party-name{font-weight:700;color:var(--green)}
+.photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.photo-card{margin:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff}
+.photo-card img{display:block;width:100%;height:310px;object-fit:cover;object-position:center top}
+.photo-card figcaption{padding:14px;text-align:center}
+.photo-card strong{display:block;color:var(--green);margin-bottom:5px}
+.photo-card span{font-size:13px;color:#52635c}
+.info-note{max-width:760px;margin:20px auto 0;padding:14px;background:#f3f7f5;border-radius:10px;color:#40534b}
+@media(max-width:700px){.photo-grid{grid-template-columns:1fr}.photo-card img{height:auto;max-height:460px;object-fit:contain;background:#f7f7f7}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:18px}}
+</style>
+</head>
+
+<body>
+
+<header class="top">
 <h1>C4KAITAFI</h1>
 <p>Membership Registration Portal</p>
-</header><main class="wrap"><section class="card">
+</header>
+
+<main class="wrap">
+
+<section class="card profile" aria-labelledby="candidate-heading">
+<h2 id="candidate-heading">Hon. Sani Ahmed Kaitafi</h2>
+<p class="profile-intro">Candidate information for the House of Representatives, Bade/Jakusko Federal Constituency.</p>
+<div class="party-row">
+<img src="assets/adc-flag.jpg" alt="African Democratic Congress (ADC) flag">
+<div>
+<div class="party-name">African Democratic Congress (ADC)</div>
+<div class="small">Political party affiliation</div>
+</div>
+</div>
+<div class="photo-grid">
+<figure class="photo-card">
+<img src="assets/hon-sani-ahmed-kaitafi-1.jpg" alt="Portrait of Hon. Sani Ahmed Kaitafi wearing blue traditional attire" loading="lazy">
+<figcaption><strong>Purpose and determination</strong><span>Progress begins with commitment and steady effort.</span></figcaption>
+</figure>
+<figure class="photo-card">
+<img src="assets/hon-sani-ahmed-kaitafi-2.jpg" alt="Portrait of Hon. Sani Ahmed Kaitafi wearing white traditional attire" loading="lazy">
+<figcaption><strong>Courage through challenges</strong><span>Every challenge offers an opportunity to learn and grow.</span></figcaption>
+</figure>
+<figure class="photo-card">
+<img src="assets/hon-sani-ahmed-kaitafi-3.jpg" alt="Portrait of Hon. Sani Ahmed Kaitafi wearing blue traditional attire" loading="lazy">
+<figcaption><strong>Hope for tomorrow</strong><span>Patience, integrity and dedication matter in every journey.</span></figcaption>
+</figure>
+</div>
+<p class="info-note">C4KAITAFI provides a platform for membership registration and community participation across Bade and Jakusko.</p>
+</section>
+
+<section class="card">
 <h2>Member Registration</h2>
-<p class="small">Complete the form and upload a passport photograph (JPG or PNG, maximum 2 MB).</p><form id="registration">
-<div class="grid"><div class="field">
+<p class="small">Complete the form and upload a passport photograph (JPG or PNG, maximum 2 MB).</p>
+
+<form id="registration">
+<div class="grid">
+
+<div class="field">
 <label for="full_name">Full name *</label>
 <input id="full_name" name="full_name" required autocomplete="name">
-</div><div class="field">
+</div>
+
+<div class="field">
 <label for="phone_number">Phone number *</label>
 <input id="phone_number" name="phone_number" required type="tel" autocomplete="tel">
-</div><div class="field">
+</div>
+
+<div class="field">
 <label for="email">Email address</label>
 <input id="email" name="email" type="email" autocomplete="email">
-</div><div class="field">
+</div>
+
+<div class="field">
 <label for="gender">Gender *</label>
 <select id="gender" name="gender" required>
 <option value="">Select gender</option>
@@ -55,42 +113,68 @@ button:disabled{opacity:.6;cursor:wait}
 <option>Female</option>
 <option>Prefer not to say</option>
 </select>
-</div><div class="field">
+</div>
+
+<div class="field">
 <label for="state">State *</label>
 <input id="state" name="state" value="Yobe" required>
-</div><div class="field">
+</div>
+
+<div class="field">
 <label for="lga">Local Government Area *</label>
 <select id="lga" name="lga" required>
 <option value="">Select Local Government Area</option>
 <option value="Bade">Bade</option>
 <option value="Jakusko">Jakusko</option>
 </select>
-</div><div class="field">
+</div>
+
+<div class="field">
 <label for="ward">Ward</label>
 <input id="ward" name="ward">
-</div><div class="field">
+</div>
+
+<div class="field">
 <label for="community">Community</label>
 <input id="community" name="community">
-</div><div class="field">
+</div>
+
+<div class="field">
 <label for="polling_unit">Polling unit</label>
 <input id="polling_unit" name="polling_unit">
-</div><div class="field">
+</div>
+
+<div class="field">
 <label for="occupation">Occupation</label>
 <input id="occupation" name="occupation">
-</div><div class="field full">
+</div>
+
+<div class="field full">
 <label for="passport">Passport photograph *</label>
 <input id="passport" name="passport" type="file" accept="image/jpeg,image/png" required>
 <p class="small">JPG or PNG only. Maximum 2 MB. Your photograph is stored privately.</p>
-</div><div class="field full">
+</div>
+
+<div class="field full">
 <button id="submitBtn" type="submit">Submit Registration</button>
 <div id="status" role="status" aria-live="polite"></div>
-</div></div>
+</div>
+
+</div>
 </form>
-</section><section class="card">
+</section>
+
+<section class="card">
 <h2>Administrator Login</h2>
 <p class="small">Authorized administrators can sign in to manage membership records.</p>
 <a class="admin-link" href="Admin.html">Open Admin Dashboard</a>
-</section><p class="small" style="text-align:center">C4KAITAFI Membership Portal</p></main><script>
+</section>
+
+<p class="small" style="text-align:center">C4KAITAFI Membership Portal</p>
+
+</main>
+
+<script>
 
 const SUPABASE_URL='https://hmfrgzmfdexelovlopyp.supabase.co';
 const SUPABASE_KEY='sb_publishable_mlfogNorYZueXp0ENNcRiA_qRKN8K96';
@@ -210,5 +294,7 @@ btn.textContent='Submit Registration';
 
 });
 
-</script></body>
+</script>
+
+</body>
 </html>
