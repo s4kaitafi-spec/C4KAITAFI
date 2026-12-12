@@ -22,6 +22,8 @@ body{margin:0;background:var(--bg);color:var(--dark);font:16px/1.5 Arial,sans-se
 .full{grid-column:1/-1}
 button{background:var(--green);color:white;border:0;border-radius:8px;padding:13px 20px;font-weight:700;font-size:16px;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
+.admin-link{display:inline-block;background:var(--green);color:#fff;text-decoration:none;border-radius:8px;padding:13px 20px;font-weight:700;font-size:16px}
+.admin-link:hover{filter:brightness(.92)}
 #status,#adminStatus{margin-top:14px;padding:12px;border-radius:8px;display:none}
 #status.ok,#adminStatus.ok{display:block;background:#e7f7ed;color:#14532d}
 #status.err,#adminStatus.err{display:block;background:#fff0f0;color:#9b1c1c}
@@ -122,8 +124,8 @@ button:disabled{opacity:.6;cursor:wait}
 
 <section class="card">
 <h2>Administrator Login</h2>
-<p class="small">Secure administrator login and member management will be enabled after the administrator account and access rules are configured.</p>
-<button type="button" disabled>Admin Login — Setup pending</button>
+<p class="small">Authorized administrators can sign in to manage membership records.</p>
+<a class="admin-link" href="Admin.html">Open Admin Dashboard</a>
 </section>
 
 <p class="small" style="text-align:center">C4KAITAFI Membership Portal</p>
