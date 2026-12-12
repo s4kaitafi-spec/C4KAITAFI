@@ -1,12 +1,11 @@
 <!doctype html>
+
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#075b45">
-<title>C4KAITAFI | Membership Registration</title>
-
-<style>
+<title>C4KAITAFI | Membership Registration</title><style>
 :root{--green:#075b45;--dark:#10243a;--bg:#f3f7f5;--line:#d9e4df}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--dark);font:16px/1.5 Arial,sans-serif}
@@ -33,41 +32,22 @@ button:disabled{opacity:.6;cursor:wait}
 .full{grid-column:auto}
 .card{padding:18px}
 }
-</style>
-</head>
-
-<body>
-
-<header class="top">
+</style></head><body><header class="top">
 <h1>C4KAITAFI</h1>
 <p>Membership Registration Portal</p>
-</header>
-
-<main class="wrap">
-
-<section class="card">
+</header><main class="wrap"><section class="card">
 <h2>Member Registration</h2>
-<p class="small">Complete the form and upload a passport photograph (JPG or PNG, maximum 2 MB).</p>
-
-<form id="registration">
-<div class="grid">
-
-<div class="field">
+<p class="small">Complete the form and upload a passport photograph (JPG or PNG, maximum 2 MB).</p><form id="registration">
+<div class="grid"><div class="field">
 <label for="full_name">Full name *</label>
 <input id="full_name" name="full_name" required autocomplete="name">
-</div>
-
-<div class="field">
+</div><div class="field">
 <label for="phone_number">Phone number *</label>
 <input id="phone_number" name="phone_number" required type="tel" autocomplete="tel">
-</div>
-
-<div class="field">
+</div><div class="field">
 <label for="email">Email address</label>
 <input id="email" name="email" type="email" autocomplete="email">
-</div>
-
-<div class="field">
+</div><div class="field">
 <label for="gender">Gender *</label>
 <select id="gender" name="gender" required>
 <option value="">Select gender</option>
@@ -75,64 +55,42 @@ button:disabled{opacity:.6;cursor:wait}
 <option>Female</option>
 <option>Prefer not to say</option>
 </select>
-</div>
-
-<div class="field">
+</div><div class="field">
 <label for="state">State *</label>
 <input id="state" name="state" value="Yobe" required>
-</div>
-
-<div class="field">
+</div><div class="field">
 <label for="lga">Local Government Area *</label>
-<input id="lga" name="lga" required>
-</div>
-
-<div class="field">
+<select id="lga" name="lga" required>
+<option value="">Select Local Government Area</option>
+<option value="Bade">Bade</option>
+<option value="Jakusko">Jakusko</option>
+</select>
+</div><div class="field">
 <label for="ward">Ward</label>
 <input id="ward" name="ward">
-</div>
-
-<div class="field">
+</div><div class="field">
 <label for="community">Community</label>
 <input id="community" name="community">
-</div>
-
-<div class="field">
+</div><div class="field">
 <label for="polling_unit">Polling unit</label>
 <input id="polling_unit" name="polling_unit">
-</div>
-
-<div class="field">
+</div><div class="field">
 <label for="occupation">Occupation</label>
 <input id="occupation" name="occupation">
-</div>
-
-<div class="field full">
+</div><div class="field full">
 <label for="passport">Passport photograph *</label>
 <input id="passport" name="passport" type="file" accept="image/jpeg,image/png" required>
 <p class="small">JPG or PNG only. Maximum 2 MB. Your photograph is stored privately.</p>
-</div>
-
-<div class="field full">
+</div><div class="field full">
 <button id="submitBtn" type="submit">Submit Registration</button>
 <div id="status" role="status" aria-live="polite"></div>
-</div>
-
-</div>
+</div></div>
 </form>
-</section>
-
-<section class="card">
+</section><section class="card">
 <h2>Administrator Login</h2>
 <p class="small">Authorized administrators can sign in to manage membership records.</p>
 <a class="admin-link" href="Admin.html">Open Admin Dashboard</a>
-</section>
-
-<p class="small" style="text-align:center">C4KAITAFI Membership Portal</p>
-
-</main>
-
-<script>
+</section><p class="small" style="text-align:center">C4KAITAFI Membership Portal</p></main><script>
 
 const SUPABASE_URL='https://hmfrgzmfdexelovlopyp.supabase.co';
 const SUPABASE_KEY='sb_publishable_mlfogNorYZueXp0ENNcRiA_qRKN8K96';
@@ -252,7 +210,5 @@ btn.textContent='Submit Registration';
 
 });
 
-</script>
-
-</body>
+</script></body>
 </html>
