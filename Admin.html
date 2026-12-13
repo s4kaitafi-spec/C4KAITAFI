@@ -80,6 +80,24 @@ dialog::backdrop{background:#0007}.formgrid{display:grid;grid-template-columns:1
 <small class="muted" id="wardCount">Select an LGA and ward.</small>
 </div>
 
+
+<div class="card no-print">
+<h2>Daily New Members Report</h2>
+<p class="muted">Choose a date to list every registration submitted on that day, including records awaiting verification. The report opens with today’s registrations.</p>
+<div class="toolbar">
+<label style="flex:1;min-width:180px">Report date<input type="date" id="dailyDate"></label>
+<button type="button" id="dailyRefreshBtn">Show Report</button>
+<button type="button" id="dailyPrintBtn" disabled>Print Daily Report</button>
+</div>
+<p id="dailySummary" class="muted">Select a date.</p>
+<div class="tablewrap">
+<table style="min-width:800px">
+<thead><tr><th>S/N</th><th>Membership ID</th><th>Full Name</th><th>Phone</th><th>LGA</th><th>Ward</th><th>Polling Unit</th><th>Date Registered</th><th>Verification Status</th></tr></thead>
+<tbody id="dailyBody"><tr><td colspan="9">Sign in to load the daily report.</td></tr></tbody>
+</table>
+</div>
+</div>
+
 <div class="card">
 <div class="toolbar" style="margin-bottom:12px">
 <h2 style="margin:0;flex:1">Registered Members</h2>
@@ -149,7 +167,7 @@ dialog::backdrop{background:#0007}.formgrid{display:grid;grid-template-columns:1
     clearMessage('dashStatus');$('membersBody').innerHTML='<tr><td colspan="14">Loading members...</td></tr>';
     const {data,error}=await db.from(TABLE).select('*').order('created_at',{ascending:false});
     if(error){message('dashStatus','Unable to load members: '+error.message);$('membersBody').innerHTML='<tr><td colspan="14">Could not load member records.</td></tr>';return;}
-    members=data||[];updateStats();await renderMembers();updateWardCount();
+    members=data||[];updateStats();await renderMembers();updateWardCount();renderDailyReport();
   }
   function updateStats(){
     $('totalCount').textContent=members.length;
@@ -253,6 +271,52 @@ dialog::backdrop{background:#0007}.formgrid{display:grid;grid-template-columns:1
     w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>C4KAITAFI Ward Register</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#172b24}h2,p{text-align:center}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #999;padding:7px;text-align:left}th{background:#eaf2ed}@page{size:landscape;margin:12mm}</style></head><body><h2>C4KAITAFI MEMBERSHIP REGISTER</h2><p>Local Government: ${esc(lga)} | Ward: ${esc(ward)} | Total Members: ${rows.length}</p><table><thead><tr><th>S/N</th><th>Membership ID</th><th>Full Name</th><th>Phone</th><th>Gender</th><th>Community</th><th>Polling Unit</th></tr></thead><tbody>${body}</tbody></table><p>Printed: ${new Date().toLocaleString()}</p><script>window.onload=()=>window.print();<\/script></body></html>`);
     w.document.close();
   });
+
+
+  function localDateInput(d){
+    const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');
+    return `${y}-${m}-${day}`;
+  }
+  function dailyRows(){
+    const date=$('dailyDate').value;
+    if(!date)return [];
+    const start=new Date(date+'T00:00:00').getTime();
+    const end=new Date(date+'T23:59:59.999').getTime();
+    return members.filter(m=>{
+      if(!m.created_at)return false;
+      const t=new Date(m.created_at).getTime();
+      return Number.isFinite(t)&&t>=start&&t<=end;
+    }).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  }
+  function verificationStatus(m){
+    const key=['approval_status','verification_status','status'].find(k=>Object.prototype.hasOwnProperty.call(m,k));
+    if(!key||m[key]===null||m[key]==='')return 'Not recorded';
+    return String(m[key]).replace(/[_-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  }
+  function renderDailyReport(){
+    const date=$('dailyDate').value;
+    if(!date){
+      $('dailySummary').textContent='Please select a valid date.';
+      $('dailyBody').innerHTML='<tr><td colspan="9">Choose a date.</td></tr>';
+      $('dailyPrintBtn').disabled=true;return;
+    }
+    const rows=dailyRows();
+    $('dailySummary').textContent=`${rows.length} registration(s) on ${date}. Includes all submissions; verification status is shown where the database records it.`;
+    if(!rows.length){$('dailyBody').innerHTML='<tr><td colspan="9">No registrations found for this date.</td></tr>';$('dailyPrintBtn').disabled=true;return;}
+    $('dailyBody').innerHTML=rows.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(memberCode(m))}</td><td>${esc(m.full_name)}</td><td>${esc(m.phone_number)}</td><td>${esc(m.lga)}</td><td>${esc(m.ward)}</td><td>${esc(m.polling_unit)}</td><td>${esc(m.created_at?new Date(m.created_at).toLocaleString():'')}</td><td>${esc(verificationStatus(m))}</td></tr>`).join('');
+    $('dailyPrintBtn').disabled=false;
+  }
+  function printDailyReport(){
+    const rows=dailyRows();if(!rows.length)return;
+    const body=rows.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(memberCode(m))}</td><td>${esc(m.full_name)}</td><td>${esc(m.phone_number)}</td><td>${esc(m.lga)}</td><td>${esc(m.ward)}</td><td>${esc(m.polling_unit)}</td><td>${esc(m.created_at?new Date(m.created_at).toLocaleString():'')}</td><td>${esc(verificationStatus(m))}</td></tr>`).join('');
+    const w=window.open('','_blank','width=1100,height=750');
+    if(!w){alert('Please allow pop-ups to print the daily report.');return;}
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>C4KAITAFI Daily New Members Report</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#172b24}h2,p{text-align:center}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #999;padding:6px;text-align:left}th{background:#eaf2ed}@page{size:landscape;margin:10mm}</style></head><body><h2>C4KAITAFI DAILY NEW MEMBERS REPORT</h2><p>Registration date: ${esc($('dailyDate').value)} | Total registrations: ${rows.length}</p><table><thead><tr><th>S/N</th><th>Membership ID</th><th>Full Name</th><th>Phone</th><th>LGA</th><th>Ward</th><th>Polling Unit</th><th>Date Registered</th><th>Verification Status</th></tr></thead><tbody>${body}</tbody></table><p>Printed: ${new Date().toLocaleString()}</p><script>window.onload=()=>window.print();<\/script></body></html>`);
+    w.document.close();
+  }
+  $('dailyDate').value=localDateInput(new Date());
+  $('dailyRefreshBtn').addEventListener('click',renderDailyReport);
+  $('dailyPrintBtn').addEventListener('click',printDailyReport);
 
   $('search').addEventListener('input',renderMembers);
   $('refreshBtn').addEventListener('click',loadMembers);
