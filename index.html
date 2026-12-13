@@ -36,15 +36,15 @@ button:disabled{opacity:.6;cursor:wait}
 .party-row img{width:112px;height:90px;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#fff;padding:4px}
 .party-name{font-weight:700;color:var(--green-dark)}
 .photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.photo-card.featured-photo{grid-column:1/-1}
-.photo-card.featured-photo img{height:460px;object-position:center 25%}
 .photo-card{margin:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff}
 .photo-card img{display:block;width:100%;height:310px;object-fit:cover;object-position:center top}
+/* Keep the featured first photograph visually balanced */
+.photo-card:first-child img{height:250px;object-fit:contain;background:#f7f7f7}
 .photo-card figcaption{padding:14px;text-align:center}
 .photo-card strong{display:block;color:var(--green-dark);margin-bottom:5px}
 .photo-card span{font-size:13px;color:#52635c}
 .info-note{max-width:760px;margin:20px auto 0;padding:14px;background:var(--soft);border-left:4px solid var(--orange);border-radius:10px;color:#40534b}
-@media(max-width:700px){.photo-grid{grid-template-columns:1fr}.photo-card.featured-photo{grid-column:auto}.photo-card img,.photo-card.featured-photo img{height:auto;max-height:520px;object-fit:contain;background:#f7f7f7}}
+@media(max-width:700px){.photo-grid{grid-template-columns:1fr}.photo-card img{height:auto;max-height:460px;object-fit:contain;background:#f7f7f7}.photo-card:first-child img{height:280px;max-height:280px;object-fit:contain}}
 @media(max-width:600px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:18px}}
 </style>
 </head>
@@ -69,17 +69,17 @@ button:disabled{opacity:.6;cursor:wait}
 </div>
 </div>
 <div class="photo-grid">
-<figure class="photo-card featured-photo">
-<img src="assets/hon-sani-ahmed-kaitafi-1.jpg" alt="Hon. Sani Ahmed Kaitafi speaking at an event in green traditional attire" loading="lazy">
-<figcaption><strong>Hon. Sani Ahmed Kaitafi</strong><span>Speaking at an event</span></figcaption>
+<figure class="photo-card">
+<img src="assets/hon-sani-ahmed-kaitafi-1.jpg" alt="Portrait of Hon. Sani Ahmed Kaitafi wearing blue traditional attire" loading="lazy">
+<figcaption><strong>Purpose and determination</strong><span>Progress begins with commitment and steady effort.</span></figcaption>
 </figure>
 <figure class="photo-card">
 <img src="assets/hon-sani-ahmed-kaitafi-2.jpg" alt="Portrait of Hon. Sani Ahmed Kaitafi wearing white traditional attire" loading="lazy">
-<figcaption><strong>Hon. Sani Ahmed Kaitafi</strong><span>Portrait in white traditional attire</span></figcaption>
+<figcaption><strong>Courage through challenges</strong><span>Every challenge offers an opportunity to learn and grow.</span></figcaption>
 </figure>
 <figure class="photo-card">
 <img src="assets/hon-sani-ahmed-kaitafi-3.jpg" alt="Portrait of Hon. Sani Ahmed Kaitafi wearing blue traditional attire" loading="lazy">
-<figcaption><strong>Hon. Sani Ahmed Kaitafi</strong><span>Portrait in blue traditional attire</span></figcaption>
+<figcaption><strong>Hope for tomorrow</strong><span>Patience, integrity and dedication matter in every journey.</span></figcaption>
 </figure>
 <figure class="photo-card">
 <img src="assets/ahmad-buhari-tijjani-dg.jpg" alt="Portrait of Ahmad Buhari Tijjani, Director-General of C4KAITAFI" loading="lazy">
