@@ -3,331 +3,429 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#087443">
-<title>C4KAITAFI | Membership Registration</title>
-
+<meta name="theme-color" content="#075b45">
+<title>C4KAITAFI | Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{--green:#087443;--green-dark:#075b36;--orange:#f28c18;--dark:#183329;--bg:#fffaf2;--line:#e8e0d4;--soft:#f4f8f3}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--dark);font:16px/1.5 Arial,sans-serif}
-.top{background:linear-gradient(110deg,var(--green-dark) 0%,var(--green) 58%,#0b8b50 100%);color:white;padding:30px 16px 26px;text-align:center;border-bottom:7px solid transparent;border-image:linear-gradient(90deg,#078044 0 33.33%,#fff 33.33% 66.66%,var(--orange) 66.66% 100%) 1}
-.top h1{margin:0;font-size:clamp(25px,5vw,36px)}
-.top p{margin:6px 0 0}
-.wrap{max-width:950px;margin:28px auto;padding:0 14px}
-.card{background:white;border-radius:14px;padding:24px;box-shadow:0 5px 22px #18332912;margin-bottom:18px;border:1px solid #eee8dc}
-.card h2{margin:0 0 18px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-.field label{display:block;font-weight:600;margin-bottom:6px}
-.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:white}
-.full{grid-column:1/-1}
-button{background:var(--green);color:white;border:0;border-bottom:3px solid var(--orange);border-radius:8px;padding:13px 20px;font-weight:700;font-size:16px;cursor:pointer}
-button:disabled{opacity:.6;cursor:wait}
-.admin-link{display:inline-block;background:var(--green);color:#fff;text-decoration:none;border-bottom:3px solid var(--orange);border-radius:8px;padding:13px 20px;font-weight:700;font-size:16px}
-.admin-link:hover{filter:brightness(.92)}
-#status,#adminStatus{margin-top:14px;padding:12px;border-radius:8px;display:none}
-#status.ok,#adminStatus.ok{display:block;background:#e7f7ed;color:#14532d}
-#status.err,#adminStatus.err{display:block;background:#fff0f0;color:#9b1c1c}
-.small{font-size:13px;color:#52635c}
-/* Candidate and party information section */
-.profile{text-align:center}
-.profile h2{margin-bottom:6px}
-.profile-intro{max-width:680px;margin:0 auto 20px;color:#52635c}
-.party-row{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:16px 0 22px}
-.party-row img{width:112px;height:90px;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#fff;padding:4px}
-.party-name{font-weight:700;color:var(--green-dark)}
-.photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.photo-card{margin:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff}
-.photo-card img{display:block;width:100%;height:310px;object-fit:cover;object-position:center top}
-/* Keep the featured first photograph visually balanced */
-.photo-card:first-child img{height:250px;object-fit:contain;background:#f7f7f7}
-.photo-card figcaption{padding:14px;text-align:center}
-.photo-card strong{display:block;color:var(--green-dark);margin-bottom:5px}
-.photo-card span{font-size:13px;color:#52635c}
-.info-note{max-width:760px;margin:20px auto 0;padding:14px;background:var(--soft);border-left:4px solid var(--orange);border-radius:10px;color:#40534b}
-
-@media(max-width:700px){.photo-grid{grid-template-columns:1fr}.photo-card img{height:auto;max-height:460px;object-fit:contain;background:#f7f7f7}.photo-card:first-child img{height:280px;max-height:280px;object-fit:contain}}
-@media(max-width:600px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:18px}}
+:root{--green:#075b45;--dark:#063c31;--light:#f3f8f5;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:#172b24}
+header{background:var(--green);color:#fff;padding:20px 16px;text-align:center}
+header h1{margin:0;font-size:22px}header p{margin:7px 0 0;font-size:13px}
+main{max-width:1200px;margin:20px auto;padding:0 12px}
+.card{background:#fff;border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 2px 12px #102c2010}
+h2{margin:0 0 14px;color:var(--dark);font-size:19px}
+input,button,select{font:inherit}input,select{width:100%;padding:12px;border:1px solid #cbd5d0;border-radius:8px;margin:6px 0 12px;background:#fff}
+button{border:0;border-radius:8px;padding:10px 14px;background:var(--green);color:#fff;font-weight:700;cursor:pointer}
+button.secondary{background:#52645c}button.danger{background:var(--red)}button:disabled{opacity:.55}
+#loginBox{max-width:420px;margin:35px auto}
+#loginStatus,#dashStatus{padding:10px;border-radius:8px;margin:10px 0;display:none;white-space:pre-wrap}
+#loginStatus.ok,#dashStatus.ok{display:block;background:#e6f5eb;color:#14532d}#loginStatus.bad,#dashStatus.bad{display:block;background:#fff0ef;color:#9b1c1c}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:#eef6f1;padding:14px;border-radius:10px}.stat b{display:block;font-size:25px;color:var(--green)}.stat span{font-size:12px;color:#52645c}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar input,.toolbar select{flex:1;min-width:170px;margin:0}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:1050px;font-size:13px}
+th,td{padding:9px;border-bottom:1px solid #e4ebe6;text-align:left;vertical-align:middle}
+th{background:#edf5f0;color:#164b3b;position:sticky;top:0}
+.passport{width:54px;height:58px;object-fit:cover;border-radius:5px;background:#eee}
+.actions{display:flex;gap:5px;flex-wrap:wrap}.actions button{padding:7px 9px;font-size:12px}
+small.muted{color:#68776f}#dashboard{display:none}
+dialog{border:0;border-radius:12px;width:min(560px,94vw);padding:20px;box-shadow:0 10px 50px #0004}
+dialog::backdrop{background:#0007}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.formgrid label{font-size:12px;font-weight:bold}.formgrid input{margin:4px 0 8px}
+@media(max-width:520px){.formgrid{grid-template-columns:1fr}header h1{font-size:19px}}
+@media print{header,#loginBox,.toolbar,.actions,.no-print,dialog{display:none!important}body{background:#fff}main{max-width:none;margin:0;padding:0}.card{box-shadow:none;padding:4px}.tablewrap{overflow:visible}table{min-width:0;font-size:9px}th,td{padding:4px}.passport{width:35px;height:38px}}
 </style>
 </head>
-
 <body>
-
-<header class="top">
-<h1>C4KAITAFI</h1>
-<p>Membership Registration Portal</p>
-</header>
-
-<main class="wrap">
-
-<section class="card profile" aria-labelledby="candidate-heading">
-<h2 id="candidate-heading">Hon. Sani Ahmed Kaitafi</h2>
-<p class="profile-intro">Candidate information for the House of Representatives, Bade/Jakusko Federal Constituency.</p>
-<div class="party-row">
-<img src="assets/adc-flag.jpg" alt="African Democratic Congress (ADC) flag">
-<div>
-<div class="party-name">African Democratic Congress (ADC)</div>
-<div class="small">Political party affiliation</div>
-</div>
-</div>
-<div class="photo-grid">
-<figure class="photo-card">
-<img src="assets/hon-sani-ahmed-kaitafi-1.jpg" alt="Portrait of Hon. Sani Ahmed Kaitafi wearing blue traditional attire" loading="lazy">
-<figcaption><strong>Purpose and determination</strong><span>Progress begins with commitment and steady effort.</span></figcaption>
-</figure>
-<figure class="photo-card">
-<img src="assets/hon-sani-ahmed-kaitafi-2.jpg" alt="Portrait of Hon. Sani Ahmed Kaitafi wearing white traditional attire" loading="lazy">
-<figcaption><strong>Courage through challenges</strong><span>Every challenge offers an opportunity to learn and grow.</span></figcaption>
-</figure>
-<figure class="photo-card">
-<img src="assets/hon-sani-ahmed-kaitafi-3.jpg" alt="Portrait of Hon. Sani Ahmed Kaitafi wearing blue traditional attire" loading="lazy">
-<figcaption><strong>Hope for tomorrow</strong><span>Patience, integrity and dedication matter in every journey.</span></figcaption>
-</figure>
-<figure class="photo-card">
-<img src="assets/ahmad-buhari-tijjani-dg.jpg" alt="Portrait of Ahmad Buhari Tijjani, Director-General of C4KAITAFI" loading="lazy">
-<figcaption><strong>AHMAD BUHARI TIJJANI</strong><span>Director-General (DG), C4KAITAFI</span></figcaption>
-</figure>
-<figure class="photo-card">
-<img src="assets/adviser-dr-usman-adam.jpg" alt="Dr. Usman Adam, Adviser of C4KAITAFI" loading="lazy">
-<figcaption><strong>Dr. Usman Adam</strong><span>Adviser, C4KAITAFI</span></figcaption>
-</figure>
-</div>
-<p class="info-note">C4KAITAFI provides a platform for membership registration and community participation across Bade and Jakusko.</p>
+<header><h1>C4KAITAFI ADMIN DASHBOARD</h1><p>Membership Management Portal</p></header>
+<main>
+<section id="loginBox" class="card">
+<h2>Administrator Sign In</h2>
+<form id="loginForm">
+<label>Email address</label><input id="email" type="email" autocomplete="username" required value="s4kaitafi@gmail.com">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" required>
+<button id="loginBtn" type="submit">Sign In</button>
+</form><div id="loginStatus" role="status"></div>
 </section>
 
-<section class="card">
-<h2>Member Registration</h2>
-<p class="small">Complete the form and upload a passport photograph (JPG or PNG, maximum 4 MB).</p>
-
-<form id="registration">
-<div class="grid">
-
-<div class="field">
-<label for="full_name">Full name *</label>
-<input id="full_name" name="full_name" required autocomplete="name">
+<section id="dashboard">
+<div class="card">
+<div class="toolbar">
+<div style="flex:1"><h2 style="margin:0">Members Overview</h2><small class="muted" id="signedInAs"></small></div>
+<button class="secondary no-print" id="refreshBtn">Refresh</button>
+<button class="secondary no-print" id="csvBtn">Export CSV</button>
+<button class="secondary no-print" id="printBtn">Print All</button>
+<button class="danger no-print" id="logoutBtn">Sign Out</button>
+</div>
+<div id="dashStatus" role="status"></div>
+<div class="stats" style="margin-top:16px">
+<div class="stat"><b id="totalCount">0</b><span>Total members</span></div>
+<div class="stat"><b id="maleCount">0</b><span>Male</span></div>
+<div class="stat"><b id="femaleCount">0</b><span>Female</span></div>
+<div class="stat"><b id="lgaCount">0</b><span>LGAs represented</span></div>
+</div>
 </div>
 
-<div class="field">
-<label for="phone_number">Phone number *</label>
-<input id="phone_number" name="phone_number" required type="tel" autocomplete="tel">
-</div>
-
-<div class="field">
-<label for="email">Email address</label>
-<input id="email" name="email" type="email" autocomplete="email">
-</div>
-
-<div class="field">
-<label for="gender">Gender *</label>
-<select id="gender" name="gender" required>
-<option value="">Select gender</option>
-<option>Male</option>
-<option>Female</option>
-<option>Prefer not to say</option>
+<div class="card no-print">
+<h2>Ward Reports and ID Cards</h2>
+<p class="muted">Choose an LGA and ward. You can print the membership register or generate ID cards for everyone registered in that ward.</p>
+<div class="toolbar">
+<select id="wardLga" aria-label="Select local government area">
+<option value="">Select LGA</option><option value="Bade">Bade</option><option value="Jakusko">Jakusko</option>
 </select>
+<select id="wardName" aria-label="Select ward" disabled><option value="">Select ward</option></select>
+<button id="printWardBtn" disabled>Print Ward Register</button>
+<button id="printWardCardsBtn" disabled>Print Ward ID Cards</button>
+</div>
+<small class="muted" id="wardCount">Select an LGA and ward.</small>
+<p class="muted">ID cards are standard size (85.6 × 54 mm), arranged 10 per A4 sheet. All registrations in the selected ward are included; verification status is not printed on cards.</p>
 </div>
 
-<div class="field">
-<label for="state">State *</label>
-<input id="state" name="state" value="Yobe" required>
+
+<div class="card no-print">
+<h2>Daily New Members Report</h2>
+<p class="muted">Choose a date to list every registration submitted on that day, including records awaiting verification. The report opens with today’s registrations.</p>
+<div class="toolbar">
+<label style="flex:1;min-width:180px">Report date<input type="date" id="dailyDate"></label>
+<button type="button" id="dailyRefreshBtn">Show Report</button>
+<button type="button" id="dailyPrintBtn" disabled>Print Daily Report</button>
+</div>
+<p id="dailySummary" class="muted">Select a date.</p>
+<div class="tablewrap">
+<table style="min-width:800px">
+<thead><tr><th>S/N</th><th>Membership ID</th><th>Full Name</th><th>Phone</th><th>LGA</th><th>Ward</th><th>Polling Unit</th><th>Date Registered</th><th>Verification Status</th></tr></thead>
+<tbody id="dailyBody"><tr><td colspan="9">Sign in to load the daily report.</td></tr></tbody>
+</table>
+</div>
 </div>
 
-<div class="field">
-<label for="lga">Local Government Area *</label>
-<select id="lga" name="lga" required>
-<option value="">Select Local Government Area</option>
-<option value="Bade">Bade</option>
-<option value="Jakusko">Jakusko</option>
-</select>
+<div class="card">
+<div class="toolbar" style="margin-bottom:12px">
+<h2 style="margin:0;flex:1">Registered Members</h2>
+<input id="search" type="search" placeholder="Search name, registration no., phone, LGA..." aria-label="Search members">
 </div>
-
-<div class="field">
-<label for="ward">Ward</label>
-<select id="ward" name="ward" disabled>
-<option value="">Select LGA first</option>
-</select>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Passport</th><th>Registration No.</th><th>Full Name</th><th>Gender</th><th>Phone</th><th>Email</th><th>State</th><th>LGA</th><th>Ward</th><th>Community</th><th>Polling Unit</th><th>Occupation</th><th>Date Registered</th><th class="no-print">Actions</th></tr></thead>
+<tbody id="membersBody"><tr><td colspan="14">Sign in to load members.</td></tr></tbody>
+</table>
 </div>
-
-<div class="field">
-<label for="community">Community</label>
-<input id="community" name="community">
 </div>
-
-<div class="field">
-<label for="polling_unit">Polling unit</label>
-<input id="polling_unit" name="polling_unit">
-</div>
-
-<div class="field">
-<label for="occupation">Occupation</label>
-<input id="occupation" name="occupation">
-</div>
-
-<div class="field full">
-<label for="passport">Passport photograph *</label>
-<input id="passport" name="passport" type="file" accept="image/jpeg,image/png" required>
-<p class="small">JPG or PNG only. Maximum 4 MB. Your photograph is stored privately.</p>
-</div>
-
-<div class="field full">
-<button id="submitBtn" type="submit">Submit Registration</button>
-<div id="status" role="status" aria-live="polite"></div>
-</div>
-
-</div>
-</form>
 </section>
-
-<section class="card">
-<h2>Administrator Login</h2>
-<p class="small">Authorized administrators can sign in to manage membership records.</p>
-<a class="admin-link" href="Admin.html">Open Admin Dashboard</a>
-</section>
-
-<p class="small" style="text-align:center">C4KAITAFI Membership Portal</p>
-
 </main>
 
+<dialog id="editDialog">
+<h2>Edit Member Details</h2>
+<form id="editForm">
+<input type="hidden" id="editId">
+<div class="formgrid">
+<label>Full name<input id="e_full_name" required></label>
+<label>Phone number<input id="e_phone_number" required></label>
+<label>Email<input id="e_email" type="email"></label>
+<label>Gender<input id="e_gender" required></label>
+<label>State<input id="e_state" required></label>
+<label>LGA<input id="e_lga" required></label>
+<label>Ward<input id="e_ward"></label>
+<label>Community<input id="e_community"></label>
+<label>Polling unit<input id="e_polling_unit"></label>
+<label>Occupation<input id="e_occupation"></label>
+</div>
+<div class="toolbar"><button type="submit">Save Changes</button><button type="button" class="secondary" id="cancelEdit">Cancel</button></div>
+</form>
+</dialog>
+
 <script>
-
-const SUPABASE_URL='https://hmfrgzmfdexelovlopyp.supabase.co';
-const SUPABASE_KEY='sb_publishable_mlfogNorYZueXp0ENNcRiA_qRKN8K96';
-const BUCKET='c4kaitafi-passports';
-
-const form=document.getElementById('registration');
-const btn=document.getElementById('submitBtn');
-const statusBox=document.getElementById('status');
-const WARDS = {
+(() => {
+  const SUPABASE_URL='https://hmfrgzmfdexelovlopyp.supabase.co';
+  const SUPABASE_KEY='sb_publishable_mlfogNorYZueXp0ENNcRiA_qRKN8K96';
+  const TABLE='c4kaitafi_members', BUCKET='c4kaitafi-passports';
+  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  let members=[];
+  const WARDS = {
     Bade: ['Dagona','Gwio-Kura','Katuzu','Lawan Audu/Lawan Al-Wali','Lawan Fannami','Lawan Musa','Sarkin Hausawa','Tagali/Sugum','Usur/Dawayo','Zangon Musa/Zango Umaru'],
     Jakusko: ['Buduwa/Saminaka','Dumbari','Gidgid/Bayam','Gogaram','Jaba','Jakusko','Jawur/Katamma','Lafiya Loi-Loi','Muguram','Zabudum/Dachia']
   };
+  const $=id=>document.getElementById(id);
+  function message(id,text,good=false){const el=$(id);el.textContent=text;el.className=good?'ok':'bad';el.style.display='block';}
+  function clearMessage(id){const el=$(id);el.textContent='';el.className='';el.style.display='none';}
+  function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"';}
+  function memberCode(m){
+    if(m.registration_number && String(m.registration_number).trim()) return String(m.registration_number).trim();
+    const raw=String(m.id??'').replace(/[^a-z0-9]/gi,'').toUpperCase();
+    return 'C4K-'+(raw.slice(0,8)||'UNKNOWN').padEnd(8,'0');
+  }
 
-const lgaSelect=document.getElementById('lga');
-const wardSelect=document.getElementById('ward');
-function updateWardOptions(){
-  const selectedLga=lgaSelect.value;
-  wardSelect.innerHTML='<option value="">Select ward</option>';
-  (WARDS[selectedLga]||[]).forEach(ward=>{
-    const option=document.createElement('option');
-    option.value=ward;
-    option.textContent=ward;
-    wardSelect.appendChild(option);
+  $('loginForm').addEventListener('submit',async e=>{
+    e.preventDefault();clearMessage('loginStatus');$('loginBtn').disabled=true;$('loginBtn').textContent='Signing in...';
+    try{
+      const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+      if(error)throw error;
+      if(data.user?.app_metadata?.c4kaitafi_admin!==true){await db.auth.signOut();throw new Error('This account is not authorised as a C4KAITAFI administrator. Please contact the portal administrator.');}
+      showDashboard(data.user);await loadMembers();
+    }catch(err){message('loginStatus',err.message||'Sign in failed.');}
+    finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Sign In';}
   });
-  wardSelect.disabled=!(WARDS[selectedLga]||[]).length;
-}
-lgaSelect.addEventListener('change',updateWardOptions);
+  function showDashboard(user){$('loginBox').style.display='none';$('dashboard').style.display='block';$('signedInAs').textContent='Signed in: '+(user.email||'Administrator');}
 
-function showStatus(kind,msg){
-statusBox.className=kind;
-statusBox.textContent=msg;
-statusBox.style.display='block';
-}
+  async function loadMembers(){
+    clearMessage('dashStatus');$('membersBody').innerHTML='<tr><td colspan="14">Loading members...</td></tr>';
+    const {data,error}=await db.from(TABLE).select('*').order('created_at',{ascending:false});
+    if(error){message('dashStatus','Unable to load members: '+error.message);$('membersBody').innerHTML='<tr><td colspan="14">Could not load member records.</td></tr>';return;}
+    members=data||[];updateStats();await renderMembers();updateWardCount();renderDailyReport();
+  }
+  function updateStats(){
+    $('totalCount').textContent=members.length;
+    $('maleCount').textContent=members.filter(m=>String(m.gender||'').toLowerCase()==='male').length;
+    $('femaleCount').textContent=members.filter(m=>String(m.gender||'').toLowerCase()==='female').length;
+    $('lgaCount').textContent=new Set(members.map(m=>(m.lga||'').trim().toLowerCase()).filter(Boolean)).size;
+  }
+  async function renderMembers(){
+    const term=$('search').value.trim().toLowerCase();
+    const rows=members.filter(m=>[memberCode(m),m.registration_number,m.full_name,m.phone_number,m.email,m.gender,m.state,m.lga,m.ward,m.community,m.polling_unit,m.occupation].some(v=>String(v||'').toLowerCase().includes(term)));
+    if(!rows.length){$('membersBody').innerHTML='<tr><td colspan="14">No matching members found.</td></tr>';return;}
+    $('membersBody').innerHTML='';
+    for(const m of rows){
+      let photo='<span class="muted">No photo</span>', photoUrl='';
+      if(m.passport_path){
+        const {data,error}=await db.storage.from(BUCKET).createSignedUrl(m.passport_path,300);
+        if(!error&&data?.signedUrl){photoUrl=data.signedUrl;photo=`<a href="${esc(photoUrl)}" target="_blank" rel="noopener"><img class="passport" src="${esc(photoUrl)}" alt="Passport photo"></a>`;}
+        else photo='<span class="muted">Unavailable</span>';
+      }
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td>${photo}</td><td>${esc(memberCode(m))}</td><td>${esc(m.full_name)}</td><td>${esc(m.gender)}</td><td>${esc(m.phone_number)}</td><td>${esc(m.email)}</td><td>${esc(m.state)}</td><td>${esc(m.lga)}</td><td>${esc(m.ward)}</td><td>${esc(m.community)}</td><td>${esc(m.polling_unit)}</td><td>${esc(m.occupation)}</td><td>${esc(m.created_at?new Date(m.created_at).toLocaleString():'')}</td><td class="no-print"><div class="actions"><button type="button" data-card="${esc(m.id)}">ID Card</button><button type="button" data-edit="${esc(m.id)}">Edit</button><button type="button" class="danger" data-delete="${esc(m.id)}">Delete</button></div></td>`;
+      $('membersBody').appendChild(tr);
+    }
+  }
 
-form.addEventListener('submit',async e=>{
+  $('membersBody').addEventListener('click',async e=>{
+    const card=e.target.closest('[data-card]')?.dataset.card;
+    const edit=e.target.closest('[data-edit]')?.dataset.edit;
+    const del=e.target.closest('[data-delete]')?.dataset.delete;
+    if(card)await printMemberCard(card);
+    if(edit)openEditor(edit);
+    if(del)await deleteMember(del);
+  });
 
-e.preventDefault();
+  async function printMemberCard(id){
+    const m=members.find(x=>String(x.id)===String(id));if(!m)return;
+    let photo='';
+    if(m.passport_path){
+      const {data}=await db.storage.from(BUCKET).createSignedUrl(m.passport_path,300);
+      if(data?.signedUrl)photo=data.signedUrl;
+    }
+    const code=memberCode(m);
+    const w=window.open('','_blank','width=700,height=520');
+    if(!w){alert('Please allow pop-ups for this site to print the ID card.');return;}
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>C4KAITAFI ID Card</title><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+    <style>*{box-sizing:border-box}body{font-family:Arial,sans-serif;padding:24px}.card{width:85.6mm;height:54mm;border:1.5px solid #075b45;border-radius:8px;overflow:hidden;position:relative;color:#15372c}.head{background:#075b45;color:#fff;text-align:center;padding:6px;font-weight:bold;font-size:13px}.sub{text-align:center;font-size:9px;margin:3px}.body{display:flex;gap:9px;padding:7px}.photo{width:25mm;height:30mm;object-fit:cover;border:1px solid #ccc}.details{font-size:9px;line-height:1.6;flex:1}.name{font-weight:bold;font-size:12px;margin-bottom:3px}.code{font-weight:bold;color:#075b45;font-size:11px}#qr{width:19mm;height:19mm;margin-left:auto}#qr img{width:19mm;height:19mm}.foot{position:absolute;bottom:3px;left:7px;font-size:7px;color:#52645c}@page{size:85.6mm 54mm;margin:0}@media print{body{padding:0}.card{margin:0;break-inside:avoid}}</style></head><body>
+    <div class="card"><div class="head">C4KAITAFI MEMBERSHIP CARD</div><div class="sub">Bade / Jakusko Federal Constituency</div><div class="body">${photo?`<img class="photo" src="${esc(photo)}">`:'<div class="photo"></div>'}<div class="details"><div class="name">${esc(m.full_name)}</div><div class="code">${esc(code)}</div><div>LGA: ${esc(m.lga)}</div><div>Ward: ${esc(m.ward||'Not provided')}</div><div>Polling Unit: ${esc(m.polling_unit||'Not provided')}</div><div>Phone: ${esc(m.phone_number)}</div></div><div id="qr"></div></div><div class="foot">Membership identification • Keep this card safe</div></div>
+    <script>new QRCode(document.getElementById('qr'),{text:${JSON.stringify(code)},width:90,height:90});setTimeout(()=>window.print(),700);<\/script></body></html>`);
+    w.document.close();
+  }
 
-statusBox.className='';
-statusBox.style.display='none';
+  function openEditor(id){
+    const m=members.find(x=>String(x.id)===String(id));if(!m)return;
+    $('editId').value=id;
+    ['full_name','phone_number','email','gender','state','lga','ward','community','polling_unit','occupation'].forEach(k=>$('e_'+k).value=m[k]??'');
+    $('editDialog').showModal();
+  }
+  $('editForm').addEventListener('submit',async e=>{
+    e.preventDefault();const id=$('editId').value,update={};
+    ['full_name','phone_number','email','gender','state','lga','ward','community','polling_unit','occupation'].forEach(k=>update[k]=$('e_'+k).value.trim()||null);
+    if(!update.full_name||!update.phone_number||!update.gender||!update.state||!update.lga){alert('Please complete full name, phone, gender, state and LGA.');return;}
+    const {error}=await db.from(TABLE).update(update).eq('id',id);
+    if(error){alert('Could not save changes: '+error.message);return;}
+    $('editDialog').close();await loadMembers();message('dashStatus','Member details updated successfully.',true);
+  });
+  $('cancelEdit').addEventListener('click',()=>$('editDialog').close());
+  async function deleteMember(id){
+    const m=members.find(x=>String(x.id)===String(id));if(!m)return;
+    if(!confirm('Delete the registration for '+m.full_name+' ('+memberCode(m)+')? This cannot be undone.'))return;
+    const {error}=await db.from(TABLE).delete().eq('id',id);
+    if(error){message('dashStatus','Could not delete member: '+error.message);return;}
+    await loadMembers();message('dashStatus','Member record deleted.',true);
+  }
 
-const file=document.getElementById('passport').files[0];
+  function wardRows(){
+    const lga=$('wardLga').value.trim().toLowerCase(),ward=$('wardName').value.trim().toLowerCase();
+    return members.filter(m=>String(m.lga||'').trim().toLowerCase()===lga&&String(m.ward||'').trim().toLowerCase()===ward);
+  }
+  function updateWardOptions(){
+    const lga=$('wardLga').value,select=$('wardName');
+    select.innerHTML='<option value="">Select ward</option>';
+    (WARDS[lga]||[]).forEach(ward=>{const opt=document.createElement('option');opt.value=ward;opt.textContent=ward;select.appendChild(opt);});
+    select.disabled=!lga||!(WARDS[lga]||[]).length;
+    $('printWardBtn').disabled=true;$('printWardCardsBtn').disabled=true;
+    updateWardCount();
+  }
+  function updateWardCount(){
+    if(!$('wardLga').value){
+      $('wardCount').textContent='Select an LGA and ward.';
+      $('printWardBtn').disabled=true;$('printWardCardsBtn').disabled=true;return;
+    }
+    if(!$('wardName').value){
+      $('wardCount').textContent='Choose a ward from the selected LGA.';
+      $('printWardBtn').disabled=true;$('printWardCardsBtn').disabled=true;return;
+    }
+    const rows=wardRows();
+    $('wardCount').textContent=rows.length+' registered member(s) found in '+$('wardName').value+', '+$('wardLga').value+'.';
+    $('printWardBtn').disabled=rows.length===0;$('printWardCardsBtn').disabled=rows.length===0;
+  }
+  $('wardLga').addEventListener('change',updateWardOptions);
+  $('wardName').addEventListener('change',updateWardCount);
+  async function printWardIdCards(){
+    const rows=wardRows();
+    if(!rows.length)return;
+    const lga=$('wardLga').value,ward=$('wardName').value;
+    const button=$('printWardCardsBtn');
+    button.disabled=true;button.textContent='Preparing ID Cards...';
+    try{
+      const cards=await Promise.all(rows.map(async m=>{
+        let photo='';
+        if(m.passport_path){
+          const {data,error}=await db.storage.from(BUCKET).createSignedUrl(m.passport_path,300);
+          if(!error&&data?.signedUrl)photo=data.signedUrl;
+        }
+        return {m,photo,code:memberCode(m)};
+      }));
+      const pages=[];
+      for(let i=0;i<cards.length;i+=10)pages.push(cards.slice(i,i+10));
+      const pageMarkup=pages.map((page,pageIndex)=>`
+        <section class="sheet">
+          ${page.map(({m,photo,code},index)=>`
+            <div class="id-card">
+              <div class="head">C4KAITAFI MEMBERSHIP CARD</div>
+              <div class="sub">Bade / Jakusko Federal Constituency</div>
+              <div class="body">
+                ${photo?`<img class="photo" src="${esc(photo)}" alt="Member photograph">`:'<div class="photo blank"></div>'}
+                <div class="details">
+                  <div class="name">${esc(m.full_name)}</div>
+                  <div class="code">${esc(code)}</div>
+                  <div>LGA: ${esc(m.lga)}</div>
+                  <div>Ward: ${esc(m.ward||'Not provided')}</div>
+                  <div>Polling Unit: ${esc(m.polling_unit||'Not provided')}</div>
+                  <div>Phone: ${esc(m.phone_number)}</div>
+                </div>
+                <div class="qr" data-qr="${esc(code)}"></div>
+              </div>
+              <div class="foot">Membership identification • Keep this card safe</div>
+            </div>`).join('')}
+        </section>`).join('');
+      const w=window.open('','_blank','width=1000,height=800');
+      if(!w){alert('Please allow pop-ups for this site to print the ward ID cards.');return;}
+      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>C4KAITAFI Ward ID Cards</title>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+        <style>
+          *{box-sizing:border-box}
+          @page{size:A4 portrait;margin:5mm}
+          html,body{margin:0;padding:0;font-family:Arial,sans-serif;color:#15372c}
+          .sheet{width:200mm;height:287mm;display:grid;grid-template-columns:repeat(2,85.6mm);grid-template-rows:repeat(5,54mm);gap:3mm 4mm;justify-content:center;align-content:center;page-break-after:always;break-after:page}
+          .sheet:last-child{page-break-after:auto;break-after:auto}
+          .id-card{width:85.6mm;height:54mm;border:1.2px solid #075b45;border-radius:2mm;overflow:hidden;position:relative;background:#fff}
+          .head{background:#075b45;color:#fff;text-align:center;padding:1.5mm;font-weight:bold;font-size:9pt}
+          .sub{text-align:center;font-size:6.5pt;margin:1mm 0}
+          .body{display:flex;gap:1.5mm;padding:1.4mm;align-items:flex-start}
+          .photo{width:22mm;height:28mm;object-fit:cover;border:1px solid #ccc;flex:none}
+          .photo.blank{background:#f2f2f2}
+          .details{font-size:6.2pt;line-height:1.45;flex:1;min-width:0;overflow-wrap:anywhere}
+          .name{font-weight:bold;font-size:8pt;margin-bottom:.6mm}
+          .code{font-weight:bold;color:#075b45;font-size:7.2pt;margin-bottom:.4mm}
+          .qr{width:17mm;height:17mm;flex:none;margin-top:5mm}
+          .qr img,.qr canvas{width:17mm!important;height:17mm!important}
+          .foot{position:absolute;bottom:1mm;left:2mm;font-size:5pt;color:#52645c}
+          @media screen{body{background:#e8ece9}.sheet{margin:5mm auto;background:#fff;box-shadow:0 1mm 4mm #0002}}
+          @media print{.sheet{margin:0;box-shadow:none}}
+        </style></head><body>${pageMarkup}
+        <script>
+          document.querySelectorAll('[data-qr]').forEach(el=>new QRCode(el,{text:el.dataset.qr,width:90,height:90}));
+          window.addEventListener('load',()=>setTimeout(()=>window.print(),1200));
+        <\/script></body></html>`);
+      w.document.close();
+      message('dashStatus',cards.length+' ID card(s) prepared for '+ward+', '+lga+'.',true);
+    }catch(err){
+      message('dashStatus','Could not prepare ward ID cards: '+(err.message||err));
+    }finally{
+      button.disabled=false;button.textContent='Print Ward ID Cards';
+    }
+  }
+  $('printWardCardsBtn').addEventListener('click',printWardIdCards);
 
-if(!file){
-showStatus('err','Please select a passport photograph.');
-return;
-}
+  $('printWardBtn').addEventListener('click',()=>{
+    const rows=wardRows();if(!rows.length)return;
+    const lga=$('wardLga').value,ward=$('wardName').value;
+    const body=rows.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(memberCode(m))}</td><td>${esc(m.full_name)}</td><td>${esc(m.phone_number)}</td><td>${esc(m.gender)}</td><td>${esc(m.community)}</td><td>${esc(m.polling_unit)}</td></tr>`).join('');
+    const w=window.open('','_blank','width=900,height=700');
+    if(!w){alert('Please allow pop-ups for this site to print the ward register.');return;}
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>C4KAITAFI Ward Register</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#172b24}h2,p{text-align:center}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #999;padding:7px;text-align:left}th{background:#eaf2ed}@page{size:landscape;margin:12mm}</style></head><body><h2>C4KAITAFI MEMBERSHIP REGISTER</h2><p>Local Government: ${esc(lga)} | Ward: ${esc(ward)} | Total Members: ${rows.length}</p><table><thead><tr><th>S/N</th><th>Membership ID</th><th>Full Name</th><th>Phone</th><th>Gender</th><th>Community</th><th>Polling Unit</th></tr></thead><tbody>${body}</tbody></table><p>Printed: ${new Date().toLocaleString()}</p><script>window.onload=()=>window.print();<\/script></body></html>`);
+    w.document.close();
+  });
 
-if(!['image/jpeg','image/png'].includes(file.type)){
-showStatus('err','Only JPG/JPEG and PNG photographs are accepted.');
-return;
-}
 
-if(file.size>4*1024*1024){
-showStatus('err','Passport photograph must not exceed 4 MB.');
-return;
-}
+  function localDateInput(d){
+    const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');
+    return `${y}-${m}-${day}`;
+  }
+  function dailyRows(){
+    const date=$('dailyDate').value;
+    if(!date)return [];
+    const start=new Date(date+'T00:00:00').getTime();
+    const end=new Date(date+'T23:59:59.999').getTime();
+    return members.filter(m=>{
+      if(!m.created_at)return false;
+      const t=new Date(m.created_at).getTime();
+      return Number.isFinite(t)&&t>=start&&t<=end;
+    }).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  }
+  function verificationStatus(m){
+    const key=['approval_status','verification_status','status'].find(k=>Object.prototype.hasOwnProperty.call(m,k));
+    if(!key||m[key]===null||m[key]==='')return 'Not recorded';
+    return String(m[key]).replace(/[_-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  }
+  function renderDailyReport(){
+    const date=$('dailyDate').value;
+    if(!date){
+      $('dailySummary').textContent='Please select a valid date.';
+      $('dailyBody').innerHTML='<tr><td colspan="9">Choose a date.</td></tr>';
+      $('dailyPrintBtn').disabled=true;return;
+    }
+    const rows=dailyRows();
+    $('dailySummary').textContent=`${rows.length} registration(s) on ${date}. Includes all submissions; verification status is shown where the database records it.`;
+    if(!rows.length){$('dailyBody').innerHTML='<tr><td colspan="9">No registrations found for this date.</td></tr>';$('dailyPrintBtn').disabled=true;return;}
+    $('dailyBody').innerHTML=rows.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(memberCode(m))}</td><td>${esc(m.full_name)}</td><td>${esc(m.phone_number)}</td><td>${esc(m.lga)}</td><td>${esc(m.ward)}</td><td>${esc(m.polling_unit)}</td><td>${esc(m.created_at?new Date(m.created_at).toLocaleString():'')}</td><td>${esc(verificationStatus(m))}</td></tr>`).join('');
+    $('dailyPrintBtn').disabled=false;
+  }
+  function printDailyReport(){
+    const rows=dailyRows();if(!rows.length)return;
+    const body=rows.map((m,i)=>`<tr><td>${i+1}</td><td>${esc(memberCode(m))}</td><td>${esc(m.full_name)}</td><td>${esc(m.phone_number)}</td><td>${esc(m.lga)}</td><td>${esc(m.ward)}</td><td>${esc(m.polling_unit)}</td><td>${esc(m.created_at?new Date(m.created_at).toLocaleString():'')}</td><td>${esc(verificationStatus(m))}</td></tr>`).join('');
+    const w=window.open('','_blank','width=1100,height=750');
+    if(!w){alert('Please allow pop-ups to print the daily report.');return;}
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>C4KAITAFI Daily New Members Report</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#172b24}h2,p{text-align:center}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #999;padding:6px;text-align:left}th{background:#eaf2ed}@page{size:landscape;margin:10mm}</style></head><body><h2>C4KAITAFI DAILY NEW MEMBERS REPORT</h2><p>Registration date: ${esc($('dailyDate').value)} | Total registrations: ${rows.length}</p><table><thead><tr><th>S/N</th><th>Membership ID</th><th>Full Name</th><th>Phone</th><th>LGA</th><th>Ward</th><th>Polling Unit</th><th>Date Registered</th><th>Verification Status</th></tr></thead><tbody>${body}</tbody></table><p>Printed: ${new Date().toLocaleString()}</p><script>window.onload=()=>window.print();<\/script></body></html>`);
+    w.document.close();
+  }
+  $('dailyDate').value=localDateInput(new Date());
+  $('dailyRefreshBtn').addEventListener('click',renderDailyReport);
+  $('dailyPrintBtn').addEventListener('click',printDailyReport);
 
-btn.disabled=true;
-btn.textContent='Uploading passport…';
-
-let uploadedPath=null;
-
-try{
-
-const ext=file.type==='image/png'?'png':'jpg';
-
-uploadedPath=`registrations/${crypto.randomUUID()}.${ext}`;
-
-const up=await fetch(
-`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${uploadedPath}`,
-{
-method:'POST',
-headers:{
-apikey:SUPABASE_KEY,
-Authorization:`Bearer ${SUPABASE_KEY}`,
-'Content-Type':file.type,
-'x-upsert':'false'
-},
-body:file
-}
-);
-
-if(!up.ok){
-const err=await up.json().catch(()=>({}));
-throw new Error(err.message||`Passport upload failed (HTTP ${up.status}).`);
-}
-
-btn.textContent='Saving registration…';
-
-const data=Object.fromEntries(new FormData(form).entries());
-
-delete data.passport;
-data.passport_path=uploadedPath;
-
-const res=await fetch(
-`${SUPABASE_URL}/rest/v1/c4kaitafi_members`,
-{
-method:'POST',
-headers:{
-'Content-Type':'application/json',
-apikey:SUPABASE_KEY,
-Authorization:`Bearer ${SUPABASE_KEY}`,
-Prefer:'return=minimal'
-},
-body:JSON.stringify(data)
-}
-);
-
-if(!res.ok){
-const body=await res.json().catch(()=>null);
-throw new Error(body?.message||body?.details||`Registration failed (HTTP ${res.status}).`);
-}
-
-showStatus(
-'ok',
-'Registration successful! Your details and passport photograph have been submitted successfully.'
-);
-
-form.reset();
-document.getElementById('state').value='Yobe';
-updateWardOptions();
-
-}catch(err){
-
-showStatus(
-'err',
-`Unable to complete registration: ${err.message} Please try again.`
-);
-
-}finally{
-
-btn.disabled=false;
-btn.textContent='Submit Registration';
-
-}
-
-});
-
+  $('search').addEventListener('input',renderMembers);
+  $('refreshBtn').addEventListener('click',loadMembers);
+  $('printBtn').addEventListener('click',()=>window.print());
+  $('csvBtn').addEventListener('click',()=>{
+    const cols=['membership_id','registration_number','full_name','phone_number','email','gender','state','lga','ward','community','polling_unit','occupation','created_at'];
+    const lines=[cols.join(','),...members.map(m=>cols.map(k=>csvCell(k==='membership_id'?memberCode(m):m[k])).join(','))];
+    const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='C4KAITAFI_members.csv';a.click();URL.revokeObjectURL(url);
+  });
+  $('logoutBtn').addEventListener('click',async()=>{
+    await db.auth.signOut();members=[];$('dashboard').style.display='none';$('loginBox').style.display='block';$('password').value='';clearMessage('loginStatus');
+  });
+  db.auth.getSession().then(async({data})=>{
+    const user=data.session?.user;
+    if(user?.app_metadata?.c4kaitafi_admin===true){showDashboard(user);await loadMembers();}
+    else if(user)await db.auth.signOut();
+  });
+})();
 </script>
-
 </body>
 </html>
