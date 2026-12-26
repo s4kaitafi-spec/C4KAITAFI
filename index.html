@@ -142,7 +142,9 @@ button:disabled{opacity:.6;cursor:wait}
 
 <div class="field">
 <label for="ward">Ward</label>
-<input id="ward" name="ward">
+<select id="ward" name="ward" disabled>
+<option value="">Select LGA first</option>
+</select>
 </div>
 
 <div class="field">
@@ -194,6 +196,25 @@ const BUCKET='c4kaitafi-passports';
 const form=document.getElementById('registration');
 const btn=document.getElementById('submitBtn');
 const statusBox=document.getElementById('status');
+const WARDS = {
+    Bade: ['Dagona','Gwio-Kura','Katuzu','Lawan Audu/Lawan Al-Wali','Lawan Fannami','Lawan Musa','Sarkin Hausawa','Tagali/Sugum','Usur/Dawayo','Zangon Musa/Zango Umaru'],
+    Jakusko: ['Buduwa/Saminaka','Dumbari','Gidgid/Bayam','Gogaram','Jaba','Jakusko','Jawur/Katamma','Lafiya Loi-Loi','Muguram','Zabudum/Dachia']
+  };
+
+const lgaSelect=document.getElementById('lga');
+const wardSelect=document.getElementById('ward');
+function updateWardOptions(){
+  const selectedLga=lgaSelect.value;
+  wardSelect.innerHTML='<option value="">Select ward</option>';
+  (WARDS[selectedLga]||[]).forEach(ward=>{
+    const option=document.createElement('option');
+    option.value=ward;
+    option.textContent=ward;
+    wardSelect.appendChild(option);
+  });
+  wardSelect.disabled=!(WARDS[selectedLga]||[]).length;
+}
+lgaSelect.addEventListener('change',updateWardOptions);
 
 function showStatus(kind,msg){
 statusBox.className=kind;
@@ -288,6 +309,7 @@ showStatus(
 
 form.reset();
 document.getElementById('state').value='Yobe';
+updateWardOptions();
 
 }catch(err){
 
